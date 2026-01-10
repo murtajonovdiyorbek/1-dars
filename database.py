@@ -54,99 +54,46 @@ def create_tables():
             )
 
 
-def add_user(tg_id, name, phone):
-        with connect() as conn:
-            conn.execute(
-                "insert into users (telegram_id, full_name, phone) values (?, ?, ?)",
-                (tg_id, name, phone)
-            )
-        return True
 
+def add_user(self,telegram_id,full_name,phone_number):
+        sql = """ insert into users(telegram_id,full_name,phone_number) values (?,?,?)"""
+        self.manager(sql,(telegram_id,full_name,phone_number), commit=True)
 
+def get_foods(self):
+        sql = """ select * from users """ 
+        self.manager(sql,commit=True)
+        
 
-def user_exists(tg_id):
-    with connect() as conn:
-        return conn.execute(
-            "select 1 from users where telegram_id = ?",
-            (tg_id,)
-        ).fetchone()
+        
+def add_order(self,name,price):
+        sql = """ insert into foods(name,price) values (?,?)"""
+        self.manager(sql,(name,price), commit=True)
 
+def food_selection(self):
+        sql = """ select * from foods """
+        self.manager(sql,commit=True)
+        
 
-def get_user(tg_id):
-    with connect() as conn:
-        return conn.execute(
-            "select full_name, phone from users where telegram_id = ?",
-            (tg_id,)
-        ).fetchone()
+def order_insert(self,user_id,food_id):
+        sql = """ insert into orders(user_id,food_id) values (?,?)"""
+        self.manager(sql,(user_id,food_id), commit=True)
 
-
-def get_foods():
-    with connect() as conn:
-        return conn.execute(
-            "select id, name, price from foods"
-        ).fetchall()
-
-
-def get_food(name):
-    with connect() as conn:
-        return conn.execute(
-            "select id, name, price from foods where name = ?",
-            (name,)
-        ).fetchone()
-
-
-def add_order(user_id, food_id, qty, status="pending"):
-    with connect() as conn:
-        conn.execute(
-            "insert into orders (user_id, food_id, quantity, status) values (?, ?, ?, ?)",
-            (user_id, food_id, qty, status)
-        )
-    return True
-
-
-def user_orders(tg_id, active=False):
-    query = """
-    select o.id, f.name, o.quantity, f.price, o.status from orders o join foods f on o.food_id = f.id where o.user_id = ?
-    """
-    if active:
-        query += " and o.status = 'pending'"
-
-    query += " order by o.id desc"
-
-    with connect() as conn:
-        return conn.execute(query, (tg_id,)).fetchall()
-
-
-def cancel_order(order_id, user_id):
-    with connect() as conn:
-        cur = conn.execute(
-            """
-            update orders set status = 'cancelled' where id = ? and user_id = ? and status = 'pending'
-            """,
-            (order_id, user_id)
-        )
-        return cur.rowcount > 0
-
-
-def order_count(tg_id):
-    with connect() as conn:
-        return conn.execute(
-            "select count(*) from orders where user_id = ?",
-            (tg_id,)
-        ).fetchone()[0]
-
-
+def order_selection(self):
+        sql = """ select * from orders """
+        self.manager(sql,commit=True)
+        
+        
 def get_user_orders(tg_id):
-    return user_orders(tg_id)
+    return add_user(tg_id)
 
 
 def get_active_orders(tg_id):
-    return user_orders(tg_id, active=True)
+    return get_foods(tg_id, active=True)
 
 
 def get_user_info(tg_id):
-    return get_user(tg_id)
+    return add_order(tg_id)
 
 
 def count_user_orders(tg_id):
-    return order_count(tg_id)
+    return order_insert(tg_id)
